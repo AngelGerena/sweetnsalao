@@ -16,9 +16,18 @@
     blue: '#4b8fe0', green: '#58b85f', indigo: '#5a5fc8', violet: '#9a6fd6', rock: '#a99fb8', rockDk: '#857b97',
   };
   const PAGE_W = 5.6, PAGE_D = 6.4;
-  const TURN = 1.25, TURNS = [-1.03, 2.7, 5.5, 8.3];   // the first turn is under way on frame one
-  const PULL = [10.1, 11.2];                           // the pull tab slides out and the rainbow rises
-  const DURATION = 13;
+  // Two languages share one book. window.NOAH_LANG = 'en' | 'es' picks the ribbon words and the narration clock.
+  const LANG = (typeof window !== 'undefined' && window.NOAH_LANG === 'es') ? 'es' : 'en';
+  const WORDS = {
+    en: [['Noah builds', 'the ark.'], ['Two by two', 'they came.'], ['Rain for', '40 days.'], ['God\u2019s', 'promise.']],
+    es: [['Noé construye', 'el arca.'], ['De dos', 'en dos.'], ['Lluvia por', '40 días.'], ['La promesa', 'de Dios.']],
+  }[LANG];
+  const TURN = 1.25, TURNS = [-1.03, 6.6, 14.55, 22.1];  // the first turn is under way on frame one
+  const PULL = [27.0, 28.1];                            // the pull tab slides out and the rainbow rises
+  const DURATION = 34.6;
+  // the narrator: one line per page, each starting as its page settles
+  const VO = [0.45, 7.7, 15.65, 23.25, 27.45];
+  const BANGS = { en: [3.99, 4.39, 4.79], es: [4.6, 4.95, 5.31] }[LANG];   // "Bang, bang, bang!" / "¡Pum, pum, pum!" inside line 1
   const pulled = (t) => K.seg(t, PULL[0], PULL[1], K.ease.inOut);
 
   // ---- small printed motifs
@@ -30,7 +39,13 @@
   const cypress = (a, x, y, h, col = C.deep) => { a.box(C.woodDk, x - 0.05, y - 0.05, 0.1, h * 0.35); a.disc(col, x, y + h * 0.58, h * 0.16, h * 0.42); };
   const tree = (a, x, y, h, col = C.leaf) => { a.box(C.woodDk, x - 0.06, y - 0.05, 0.12, h * 0.5); a.disc(col, x, y + h * 0.66, h * 0.3, h * 0.32); };
   const arm = (a, pts) => { a.line(C.cream, 0.13, (c) => { c.moveTo(pts[0], pts[1]); c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); }); a.line(C.navy, 0.045, (c) => { c.moveTo(pts[0], pts[1]); c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); }, [0.1, 0.12]); };
-  const stepNo = (a, n) => { a.disc(C.coral, -3.5, -2.45, 0.46); a.disc(C.cream, -3.5, -2.45, 0.37); a.text(String(n), -3.5, -2.68, 0.66, C.navy); };
+  const DIGIT = {   // lining numerals drawn as strokes in a 1 x 1.4 box (Fraunces only prints old-style figures)
+    1: (c) => { c.moveTo(-0.22, 0.45); c.lineTo(0.05, 0.7); c.lineTo(0.05, -0.7); c.moveTo(-0.25, -0.7); c.lineTo(0.35, -0.7); },
+    2: (c) => { c.moveTo(-0.38, 0.38); c.bezierCurveTo(-0.3, 0.8, 0.4, 0.8, 0.38, 0.32); c.bezierCurveTo(0.36, 0.0, -0.1, -0.25, -0.4, -0.7); c.lineTo(0.42, -0.7); },
+    3: (c) => { c.moveTo(-0.36, 0.5); c.bezierCurveTo(-0.2, 0.8, 0.38, 0.78, 0.36, 0.38); c.bezierCurveTo(0.34, 0.08, 0.05, 0.02, -0.08, 0.02); c.moveTo(-0.08, 0.02); c.bezierCurveTo(0.5, 0.02, 0.48, -0.75, 0.0, -0.72); c.bezierCurveTo(-0.22, -0.72, -0.36, -0.6, -0.42, -0.48); },
+    4: (c) => { c.moveTo(0.2, -0.7); c.lineTo(0.2, 0.7); c.lineTo(-0.42, -0.28); c.lineTo(0.45, -0.28); },
+  };
+  const stepNo = (a, n) => { a.disc(C.coral, -3.5, -2.45, 0.46); a.disc(C.cream, -3.5, -2.45, 0.37); xform(a, -3.5, -2.45, 0.32, 0.32, () => a.line(C.navy, 0.24, DIGIT[n])); };
   const xform = (a, x, y, sx, sy, fn) => { const c = a.ctx; c.save(); c.translate(x, y); c.scale(sx, sy); fn(); c.restore(); };
   // a row of wave crests with foam caps, standing on y = -0.1
   const waves = (a, x0, x1, h, col, foam, period, seed) => {
@@ -154,7 +169,7 @@
 
   const SPREADS = [
     { // ------------------------------------------------------------ 1. Noah builds the ark
-      words: ['Noah builds', 'the ark.'],
+      words: WORDS[0],
       floor(a) {
         a.box('#d6ebb2', -5.42, -3.02, 10.84, 6.04, 0.45);
         a.disc('#c5e19c', -3.0, 0.8, 2.3, 1.2, 0.2); a.disc('#c5e19c', 3.2, -0.6, 2.2, 1.1, -0.15); a.disc('#c5e19c', 0.5, 2.3, 2.6, 0.6);
@@ -193,7 +208,7 @@
       ],
     },
     { // ------------------------------------------------------------ 2. the animals come two by two
-      words: ['Two by two', 'they came.'],
+      words: WORDS[1],
       floor(a) {
         a.box('#f2e2ab', -5.42, -3.02, 10.84, 6.04, 0.45);
         a.disc('#d7e8ac', -3.6, 1.6, 2.0, 1.0, 0.2); a.disc('#d7e8ac', 3.8, 1.4, 1.8, 1.1, -0.1); a.disc('#d7e8ac', 0, -2.4, 3.4, 0.5);
@@ -229,7 +244,7 @@
       ],
     },
     { // ------------------------------------------------------------ 3. rain for forty days
-      words: ['Rain for', '40 days.'],
+      words: WORDS[2],
       floor(a) {
         a.box('#4d9cd2', -5.42, -3.02, 10.84, 6.04, 0.45);
         a.clip((c) => c.roundRect(-5.42, -3.02, 10.84, 6.04, 0.45), () => {
@@ -260,7 +275,7 @@
       ],
     },
     { // ------------------------------------------------------------ 4. the dove, dry land and the rainbow
-      words: ['God’s', 'promise.'],
+      words: WORDS[3],
       floor(a) {
         a.box('#d3ebaf', -5.42, -3.02, 10.84, 6.04, 0.45);
         a.disc('#bfe0f0', -1.6, -1.3, 0.8, 0.35, 0.1); a.disc('#bfe0f0', 2.4, 0.9, 0.6, 0.28, -0.2); a.disc('#bfe0f0', -4.2, 1.6, 0.5, 0.22);   // puddles left by the flood
@@ -312,7 +327,7 @@
   const flip = (t, t0) => { const u = (t - t0) / TURN; if (u <= 0) return 0; if (u < 1) return Math.PI * u * u * (2.2 - 1.2 * u); const v = t - t0 - TURN; return Math.PI - 0.034 * Math.abs(Math.sin(v * 11)) * Math.exp(-v * 6); };
   const landed = (s) => TURNS[s] + TURN;
 
-  window.NOAH = { TURNS, TURN, PULL, DURATION, landed };
+  window.NOAH = { TURNS, TURN, PULL, DURATION, VO, LANG, landed };
   window.NOAH_STYLE = registerStyle({
     id: 'paper-pop-up-noah',
     name: 'Paper Pop-Up',
@@ -478,7 +493,7 @@
         },
       };
       const ribbon = ([left, right]) => {
-        const em = 0.76, gap = 0.2, H = 1.0, xl = -(gap + widthOf(left, em) + 0.3), xr = gap + widthOf(right, em) + 0.3, tail = 0.42;
+        const em = Math.min(0.76, 0.76 * 3.5 / Math.max(widthOf(left, 0.76), widthOf(right, 0.76))), gap = 0.2, H = 1.0, xl = -(gap + widthOf(left, em) + 0.3), xr = gap + widthOf(right, em) + 0.3, tail = 0.42;
         return { fold: 'v', z: 1.95, alpha: 78, size: [2 * (Math.max(-xl, xr) + tail) + 0.1, H], art(a) {
           a.path(C.cream, (c) => { c.moveTo(xl - tail, -0.1); c.lineTo(xl - tail + 0.26, H / 2 - 0.05); c.lineTo(xl - tail, H); c.lineTo(xr + tail, H); c.lineTo(xr + tail - 0.26, H / 2 - 0.05); c.lineTo(xr + tail, -0.1); });
           a.box(C.coral, xl - tail + 0.32, H - 0.15, xr - xl + 2 * tail - 0.64, 0.055); a.box(C.coral, xl - tail + 0.32, 0.06, xr - xl + 2 * tail - 0.64, 0.055);
@@ -547,8 +562,8 @@
 
       // ------------------------------------------------------------ 6. camera: one slow drift across the four spreads
       const cam = {
-        pos: K.path([[0, [-1.6, 6.0, 11.5]], [1.3, [-1.3, 5.85, 11.2]], [2.7, [-0.95, 6.0, 11.4]], [3.45, [-0.7, 6.4, 12.0]], [5.5, [-0.2, 6.0, 11.4]], [6.25, [0.1, 6.4, 12.0]], [8.3, [0.5, 6.0, 11.6]], [9.1, [0.75, 6.35, 12.3]], [10.1, [0.85, 6.1, 12.1]], [11.5, [1.0, 6.0, 12.7]], [13, [1.15, 5.75, 12.15]]]),
-        aim: K.path([[0, [-0.2, 1.05, 0.3]], [2.7, [-0.1, 1.1, 0.3]], [5.5, [0, 1.1, 0.3]], [8.3, [0.05, 1.15, 0.25]], [10.1, [0.08, 1.22, 0.15]], [11.5, [0.1, 1.6, -0.1]], [13, [0.12, 1.62, -0.1]]]),
+        pos: K.path([[0, [-1.6, 6.0, 11.5]], [3.3, [-1.25, 5.85, 11.2]], [TURNS[1], [-0.95, 6.0, 11.4]], [TURNS[1] + 0.75, [-0.7, 6.4, 12.0]], [11.0, [-0.45, 5.9, 11.3]], [TURNS[2], [-0.2, 6.0, 11.4]], [TURNS[2] + 0.75, [0.1, 6.4, 12.0]], [18.8, [0.3, 5.9, 11.4]], [TURNS[3], [0.5, 6.0, 11.6]], [TURNS[3] + 0.8, [0.75, 6.35, 12.3]], [PULL[0], [0.85, 6.1, 12.1]], [PULL[1] + 0.4, [1.0, 6.0, 12.7]], [DURATION, [1.15, 5.75, 12.15]]]),
+        aim: K.path([[0, [-0.2, 1.05, 0.3]], [TURNS[1], [-0.1, 1.1, 0.3]], [TURNS[2], [0, 1.1, 0.3]], [TURNS[3], [0.05, 1.15, 0.25]], [PULL[0], [0.08, 1.22, 0.15]], [PULL[1] + 0.4, [0.1, 1.6, -0.1]], [DURATION, [0.12, 1.62, -0.1]]]),
       };
 
       const riseOf = (j, t) => K.seg(t, TURNS[j], TURNS[j] + TURN * 0.5, K.ease.inOut), sinkOf = (j, t) => K.seg(t, TURNS[j] + TURN * 0.6, TURNS[j] + TURN, K.ease.inOut);
@@ -581,20 +596,25 @@
         k.play('slap', hit, { gain: 0.6, pan: -0.3 }); k.play('thud', hit, { gain: 0.55, f: 105, pan: -0.3 }); k.play('paper', hit + 0.04, { gain: 0.45, dur: 0.22 });
         k.play('ding', hit + 0.14, { gain: 0.3, f: ['C5', 'E5', 'G5', 'A5'][s] });
       });
-      // 1. Noah's hammer on the ark's planks: wood knocks while he trembles on his board
-      [0.5, 0.78, 1.06, 1.6, 1.88].forEach((d) => k.play('tock', landed(0) + d, { gain: 0.55, f: 620, pan: -0.35 }));
-      // 2. two by two: soft paired footfalls, and two birds
-      [0, 0.32].forEach((d, i) => { k.play('thud', landed(1) + 0.35 + d, { gain: 0.32, f: 80, pan: -0.5 + i }); k.play('thud', landed(1) + 0.47 + d, { gain: 0.26, f: 90, pan: -0.5 + i }); });
-      [0.55, 0.7].forEach((d, i) => k.tone(landed(1) + d, { f: [[0, 2600 + i * 300], [0.07, 3600 + i * 300]], dur: 0.09, gain: 0.05, pan: 0.45 }));
-      // 3. the storm: rain on the paper, a low distant rumble, water lapping
-      k.bed('rain', TURNS[2] + 0.6, TURNS[3] + 0.9, { gain: 1.3 });
-      k.play('impact', landed(2) + 0.25, { gain: 0.35, f: 55 });
-      k.noise(landed(2) + 0.6, { dur: 1.2, color: 'brown', filter: 'lowpass', f: 420, gain: 0.12, a: 0.4, bus: 'amb' });
+      // 1. Noah's hammer on the ark's planks, in time with "Bang, bang, bang!"
+      BANGS.forEach((d) => k.play('tock', VO[0] + d, { gain: 0.55, f: 620, pan: -0.35, minor: true }));
+      // 2. two by two: soft paired footfalls before the line, and two birds after it
+      [0, 0.32].forEach((d, i) => { k.play('thud', landed(1) + 0.1 + d, { gain: 0.3, f: 80, pan: -0.5 + i, minor: true }); k.play('thud', landed(1) + 0.22 + d, { gain: 0.24, f: 90, pan: -0.5 + i, minor: true }); });
+      [0.0, 0.15].forEach((d, i) => k.tone(TURNS[2] - 0.35 + d, { f: [[0, 2600 + i * 300], [0.07, 3600 + i * 300]], dur: 0.09, gain: 0.05, pan: 0.45, minor: true }));
+      // 3. the storm: rain on the paper (plain noise, so it stays under the narrator), a soft low rumble, water lapping
+      k.withMinor(() => {
+        const r0 = TURNS[2] + 0.6, r1 = TURNS[3] + 0.9;
+        k.noise(r0, { dur: r1 - r0, color: 'pink', filter: 'bandpass', f: 2500, q: 0.4, gain: 0.05, a: 0.5, hold: r1 - r0 - 1.2, bus: 'amb' });
+        for (let x = r0 + 0.3; x < r1 - 0.4; x += 0.09) k.noise(x, { dur: 0.01, filter: 'highpass', f: 4000, gain: 0.03 * (0.4 + K.hash(x) * 0.6), bus: 'amb', pan: K.hash(x, 2) * 1.6 - 0.8 });
+        k.play('impact', landed(2) + 0.05, { gain: 0.28, f: 55 });
+        k.noise(VO[2] + 6.2, { dur: 1.0, color: 'brown', filter: 'lowpass', f: 420, gain: 0.1, a: 0.3, bus: 'amb' });
+      });
       // 4. the dove flutters in, the tab is pulled, the rainbow rises
-      k.play('paper', landed(3) + 0.12, { gain: 0.5, dur: 0.3, pan: -0.4 });
-      k.play('tape', PULL[0], { gain: 1.3, dur: PULL[1] - PULL[0], pan: 0.4 }); k.play('paper', PULL[0], { gain: 0.8, dur: 0.8, pan: 0.4 });
-      k.tone(PULL[0] + 0.1, { f: [[0, 'F3'], [PULL[1] - PULL[0] - 0.1, 'F4']], type: 'triangle', dur: PULL[1] - PULL[0], gain: 0.1, a: 0.25, filter: 'lowpass', f2: 900 });
-      k.play('tock', PULL[1], { gain: 0.6, f: 500, pan: 0.4 }); k.play('success', PULL[1] + 0.12, { gain: 0.6, f: 'C6' }); k.play('sparkle', PULL[1] + 0.2, { gain: 0.8, n: 8 });
+      k.play('paper', landed(3) + 0.05, { gain: 0.5, dur: 0.3, pan: -0.4, minor: true });
+      k.play('tape', PULL[0], { gain: 1.3, dur: PULL[1] - PULL[0], pan: 0.4, minor: true }); k.play('paper', PULL[0], { gain: 0.8, dur: 0.8, pan: 0.4, minor: true });
+      k.tone(PULL[0] + 0.1, { f: [[0, 'F3'], [PULL[1] - PULL[0] - 0.1, 'F4']], type: 'triangle', dur: PULL[1] - PULL[0], gain: 0.1, a: 0.25, filter: 'lowpass', f2: 900, minor: true });
+      k.play('tock', PULL[1], { gain: 0.6, f: 500, pan: 0.4 }); k.play('success', PULL[1] + 0.12, { gain: 0.5, f: 'C6' }); k.play('sparkle', PULL[1] + 0.2, { gain: 0.7, n: 8, minor: true });
+      k.play('success', VO[4] + 5.9, { gain: 0.4, f: 'F5' });   // a last chime after the final word, then the picture holds
     },
   });
 }

@@ -7,9 +7,10 @@
 <script type="module">
 import * as THREE from 'three';
 window.THREE = THREE;
+const Q = new URLSearchParams(location.search); window.NOAH_LANG = Q.get('lang') || 'en';
 const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 await load('lib/stage.js'); await load('lib/sound.js'); await load('noah-style.js');
-const samples = +(new URLSearchParams(location.search).get('samples') || 16);
+const samples = +(Q.get('samples') || 16);
 const S = await K.run(document.getElementById('c'), NOAH_STYLE, { samples });
 window.S = S; window.seek = (t) => S.seek(t); window.DURATION = NOAH_STYLE.duration;
 window.still = (t, type = 'image/jpeg', q = 0.9) => { S.seek(t); return document.getElementById('c').toDataURL(type, q); };
