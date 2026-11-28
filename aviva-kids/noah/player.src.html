@@ -37,6 +37,7 @@ window.THREE = THREE;
 /*STAGE*/
 const q = new URLSearchParams(location.search), render = +(q.get('render') || 0);
 window.NOAH_LANG = location.hash === '#es' ? 'es' : (location.hash === '#en' ? 'en' : (q.get('lang') || 'en'));
+window.AVIVA_LOGO = await (async () => { const i = new Image(); i.src = 'data:image/webp;base64,/*LOGO*/'; try { await i.decode(); return i; } catch (e) { return null; } })();
 /*STYLE*/
 const style = window.NOAH_STYLE, canvas = document.getElementById('c');
 const S = await K.run(canvas, style, { samples: render || 3 });   // live: 3 samples; ?render=N for frame rendering

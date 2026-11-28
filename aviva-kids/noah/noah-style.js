@@ -24,7 +24,9 @@
   }[LANG];
   const TURN = 1.25, TURNS = [-1.03, 6.6, 14.55, 22.1];  // the first turn is under way on frame one
   const PULL = [27.0, 28.1];                            // the pull tab slides out and the rainbow rises
-  const DURATION = 34.6;
+  const STORY_END = 34.6;                             // the story itself; everything after it is the Aviva Kids sign-off
+  const LOGO = STORY_END + 0.9;                          // the logo springs up from behind the book
+  const DURATION = 41.0;
   // the narrator: one line per page, each starting as its page settles
   const VO = [0.45, 7.7, 15.65, 23.25, 27.45];
   const BANGS = { en: [3.99, 4.39, 4.79], es: [4.6, 4.95, 5.31] }[LANG];   // "Bang, bang, bang!" / "¡Pum, pum, pum!" inside line 1
@@ -562,8 +564,49 @@
 
       // ------------------------------------------------------------ 6. camera: one slow drift across the four spreads
       const cam = {
-        pos: K.path([[0, [-1.6, 6.0, 11.5]], [3.3, [-1.25, 5.85, 11.2]], [TURNS[1], [-0.95, 6.0, 11.4]], [TURNS[1] + 0.75, [-0.7, 6.4, 12.0]], [11.0, [-0.45, 5.9, 11.3]], [TURNS[2], [-0.2, 6.0, 11.4]], [TURNS[2] + 0.75, [0.1, 6.4, 12.0]], [18.8, [0.3, 5.9, 11.4]], [TURNS[3], [0.5, 6.0, 11.6]], [TURNS[3] + 0.8, [0.75, 6.35, 12.3]], [PULL[0], [0.85, 6.1, 12.1]], [PULL[1] + 0.4, [1.0, 6.0, 12.7]], [DURATION, [1.15, 5.75, 12.15]]]),
-        aim: K.path([[0, [-0.2, 1.05, 0.3]], [TURNS[1], [-0.1, 1.1, 0.3]], [TURNS[2], [0, 1.1, 0.3]], [TURNS[3], [0.05, 1.15, 0.25]], [PULL[0], [0.08, 1.22, 0.15]], [PULL[1] + 0.4, [0.1, 1.6, -0.1]], [DURATION, [0.12, 1.62, -0.1]]]),
+        pos: K.path([[0, [-1.6, 6.0, 11.5]], [3.3, [-1.25, 5.85, 11.2]], [TURNS[1], [-0.95, 6.0, 11.4]], [TURNS[1] + 0.75, [-0.7, 6.4, 12.0]], [11.0, [-0.45, 5.9, 11.3]], [TURNS[2], [-0.2, 6.0, 11.4]], [TURNS[2] + 0.75, [0.1, 6.4, 12.0]], [18.8, [0.3, 5.9, 11.4]], [TURNS[3], [0.5, 6.0, 11.6]], [TURNS[3] + 0.8, [0.75, 6.35, 12.3]], [PULL[0], [0.85, 6.1, 12.1]], [PULL[1] + 0.4, [1.0, 6.0, 12.7]], [STORY_END, [1.15, 5.75, 12.15]]]),
+        aim: K.path([[0, [-0.2, 1.05, 0.3]], [TURNS[1], [-0.1, 1.1, 0.3]], [TURNS[2], [0, 1.1, 0.3]], [TURNS[3], [0.05, 1.15, 0.25]], [PULL[0], [0.08, 1.22, 0.15]], [PULL[1] + 0.4, [0.1, 1.6, -0.1]], [STORY_END, [0.12, 1.62, -0.1]]]),
+        // the sign-off: from rest at the end of the story, ease back and up so the logo fits over the book, then a slow push
+        pos2: K.path([[STORY_END + 0.15, [1.15, 5.75, 12.15]], [LOGO + 0.9, [0.4, 8.9, 18.6]], [DURATION, [0.3, 8.75, 17.7]]]),
+        aim2: K.path([[STORY_END + 0.15, [0.12, 1.62, -0.1]], [LOGO + 0.9, [0.2, 4.45, -2.6]], [DURATION, [0.2, 4.55, -2.8]]]),
+      };
+
+      // ------------------------------------------------------------ 7. the Aviva Kids sign-off: the ministry's logo, die-cut as one more paper card on a stick
+      const LOGO_W = 7.0, img = window.AVIVA_LOGO, LOGO_H = img ? LOGO_W * img.height / img.width : 3.9, POLE = 4.7, LOGO_Z = -4.6;
+      // a small stage light for the sign, dark (power 0) for the whole story so the story frames stay exactly as they were
+      const signLamp = K.spot(S, { pos: [0.6, 8.2, 6.5], target: [0.2, 6.6, -4.6], color: '#fff1dc', power: 0, angle: 0.36, penumbra: 1, shadow: false });
+      const sign = new THREE.Group(); sign.position.set(0.2, TABLE_Y, LOGO_Z); sign.visible = false; scene.add(sign);
+      const logoCut = dieCut(-LOGO_W / 2 - 0.15, -0.15, LOGO_W + 0.3, LOGO_H + 0.3, (a) => {
+        if (!img) { a.box(C.coral, -LOGO_W / 2, 0, LOGO_W, LOGO_H, 0.4); return; }
+        if (a.back) return;
+        a.ctx.save(); a.ctx.translate(-LOGO_W / 2, LOGO_H); a.ctx.scale(LOGO_W / img.width, -LOGO_H / img.height); a.ctx.drawImage(img, 0, 0); a.ctx.restore();
+      });
+      const logo = card(logoCut, 0, sign); seat(logo, [1, 0, 0], [0, 1, 0], [0, POLE, 0]);
+      const stickG = new THREE.BoxGeometry(0.32, POLE + 0.6, CARD_T * 2); stickG.translate(0, (POLE + 0.6) / 2, -CARD_T * 1.6);
+      const stick = new THREE.Mesh(stickG, new THREE.MeshStandardMaterial({ color: C.coral, roughness: 0.9 })); stick.castShadow = stick.receiveShadow = true; sign.add(stick);
+      // paper confetti: small die-cut bits thrown up from behind the logo when it lands, fluttering down onto the table
+      const conf = K.rng(77), confInk = [C.coral, C.yellow, C.blue, C.leaf, C.pink, C.violet, C.orange], bits2 = [];
+      for (let i = 0; i < 46; i++) {
+        const shape = new THREE.Shape(), sz = conf.range(0.12, 0.22);
+        if (i % 3 === 0) { for (let k = 0; k < 10; k++) { const r = k % 2 ? sz * 0.45 : sz, q = k * Math.PI / 5; k ? shape.lineTo(Math.cos(q) * r, Math.sin(q) * r) : shape.moveTo(r, 0); } }
+        else if (i % 3 === 1) { shape.absellipse(0, 0, sz * 0.7, sz * 0.7, 0, Math.PI * 2); }
+        else { shape.moveTo(-sz, -sz * 0.45); shape.lineTo(sz, -sz * 0.45); shape.lineTo(sz, sz * 0.45); shape.lineTo(-sz, sz * 0.45); }
+        const g = new THREE.ShapeGeometry(shape), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: confInk[i % confInk.length], roughness: 0.9, side: THREE.DoubleSide }));
+        m.castShadow = true; m.visible = false; scene.add(m);
+        const ang = conf.range(-Math.PI, Math.PI), spd = conf.range(2.2, 5.2);
+        bits2.push({ m, t0: LOGO + 0.32 + conf.range(0, 0.12), o: [0.2 + conf.range(-1.2, 1.2), TABLE_Y + POLE + LOGO_H * conf.range(0.3, 0.8), LOGO_Z + 0.2], v: [Math.cos(ang) * spd * 0.9, conf.range(2.4, 5.0), conf.range(1.5, 4.8)], spin: [conf.range(4, 11) * conf.sign(), conf.range(3, 9) * conf.sign(), conf.range(2, 6)], drag: conf.range(1.3, 2.1) });
+      }
+      const flyBit = (b, t) => {
+        const dt = t - b.t0; if (dt <= 0) return false;
+        // air drag: velocity decays to a slow flutter-fall; positions are closed-form so every frame stands alone
+        const k = b.drag, e = (1 - Math.exp(-k * dt)) / k, fall = 4.2;
+        const x = b.o[0] + b.v[0] * e + 0.25 * Math.sin(dt * 3.1 + b.spin[2]) * Math.min(1, dt); const z = b.o[2] + b.v[2] * e;
+        let y = b.o[1] + (b.v[1] + fall / k) * e - fall / k * dt;
+        const floor = (Math.abs(x - 0.2) < PAGE_W + 0.3 && Math.abs(z) < PAGE_D / 2 + 0.2) ? 0.05 : TABLE_Y + 0.01;
+        const landed = y <= floor; if (landed) y = floor;
+        b.m.position.set(x, y, z);
+        if (landed) b.m.rotation.set(-Math.PI / 2, 0, b.spin[2]); else b.m.rotation.set(b.spin[0] * dt, b.spin[1] * dt, b.spin[2] * dt * 0.3);
+        return true;
       };
 
       const riseOf = (j, t) => K.seg(t, TURNS[j], TURNS[j] + TURN * 0.5, K.ease.inOut), sinkOf = (j, t) => K.seg(t, TURNS[j] + TURN * 0.6, TURNS[j] + TURN, K.ease.inOut);
@@ -579,8 +622,19 @@
             sp.group.visible = aL + aR < Math.PI - 0.02;
             if (sp.group.visible) { const h = hinge(aL, aR); sp.parts.forEach((p) => p.pose(h, t)); }
           });
-          const p = cam.pos(t), a = cam.aim(t);
-          K.look(camera, p, a); K.focus(camera, [0, 1.0, 1.35], 0.11);
+          const late = t > STORY_END + 0.15, p = late ? cam.pos2(t) : cam.pos(t), a = late ? cam.aim2(t) : cam.aim(t);
+          K.look(camera, p, a);
+          if (!late) K.focus(camera, [0, 1.0, 1.35], 0.11);
+          else { const f = K.seg(t, STORY_END + 0.15, LOGO + 0.9, K.ease.inOut); K.focus(camera, [0.1 * f, 1.0 + 3.4 * f, 1.35 - 4.6 * f], 0.11 - 0.075 * f); }
+          // the sign: springs up from behind the book, twirls once on the way (showing its plain back), overshoots and wobbles on its stick
+          const u = t - LOGO; sign.visible = u > 0;
+          if (sign.visible) {
+            sign.position.y = TABLE_Y - (POLE + LOGO_H + 0.8) * (1 - K.spring(u, 1.3, 0.58));
+            sign.rotation.y = 2 * Math.PI * (1 - K.ease.outQuint(K.seg(u, 0, 1.15)));
+            sign.rotation.z = u > 0.35 ? 0.09 * Math.sin((u - 0.35) * 9.5) * Math.exp(-(u - 0.35) * 2.2) + 0.012 * Math.sin(u * 1.7) : 0;
+          }
+          signLamp.intensity = 520 * K.seg(t, STORY_END + 0.2, LOGO + 0.6, K.ease.inOut);
+          bits2.forEach((b) => { b.m.visible = flyBit(b, t); });
         },
       };
     },
@@ -615,6 +669,15 @@
       k.tone(PULL[0] + 0.1, { f: [[0, 'F3'], [PULL[1] - PULL[0] - 0.1, 'F4']], type: 'triangle', dur: PULL[1] - PULL[0], gain: 0.1, a: 0.25, filter: 'lowpass', f2: 900, minor: true });
       k.play('tock', PULL[1], { gain: 0.6, f: 500, pan: 0.4 }); k.play('success', PULL[1] + 0.12, { gain: 0.5, f: 'C6' }); k.play('sparkle', PULL[1] + 0.2, { gain: 0.7, n: 8, minor: true });
       k.play('success', VO[4] + 5.9, { gain: 0.4, f: 'F5' });   // a last chime after the final word, then the picture holds
+      // 5. the Aviva Kids sign-off: a whoosh up, a springy boing as the logo lands, a burst of paper confetti, a happy chord
+      k.play('whoosh', LOGO - 0.1, { gain: 0.7, dur: 0.55, top: 2600 });
+      k.play('jump', LOGO + 0.22, { gain: 0.55 });
+      k.tone(LOGO + 0.3, { f: [[0, 'C4'], [0.1, 'G4'], [0.22, 'E4'], [0.34, 'G4'], [0.5, 'F4']], type: 'triangle', dur: 0.55, gain: 0.12 });
+      k.play('pop', LOGO + 0.34, { gain: 0.8, f: 700 }); k.play('paper', LOGO + 0.36, { gain: 0.9, dur: 0.6 });
+      k.play('sparkle', LOGO + 0.4, { gain: 0.8, n: 14 });
+      ['C5', 'E5', 'G5', 'C6'].forEach((f, i) => k.play('ding', LOGO + 0.55 + i * 0.11, { gain: 0.32, f }));
+      k.withMinor(() => { for (let i = 0; i < 14; i++) k.play('tick', LOGO + 1.5 + i * 0.13 + 0.05 * K.hash(i, 5), { gain: 0.25, f: 2600 + 900 * K.hash(i, 9), pan: K.hash(i, 3) * 1.4 - 0.7 }); });
+      k.play('success', LOGO + 1.6, { gain: 0.45, f: 'C6' });
     },
   });
 }
