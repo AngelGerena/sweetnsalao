@@ -8,3 +8,5 @@
 - Narration: AI voices only (no real children). Current voices: Mark (EN), Hellen (ES) on ElevenLabs.
 - Style: Paper Pop-Up book, Aviva Kids palette (sun yellow #FCE557, cream #FFF6D6, coral #FF6B6B, navy #1B2452).
 - Storyboard / script approval first, then build.
+- Deliver MP4s **under ~50 MB** so they download from the Claude app (render master at CRF 18, then send a
+  2-pass `-b:v 4300k` copy named `*-share.mp4`; a 78 s master at 106 MB would not download).
