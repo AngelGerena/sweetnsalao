@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Noah render harness</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&display=block" rel="stylesheet">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<style>html,body{margin:0;background:#000}canvas{width:960px;height:540px;display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script type="module">
+import * as THREE from 'three';
+window.THREE = THREE;
+const Q = new URLSearchParams(location.search); window.NOAH_LANG = Q.get('lang') || 'en';
+const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+window.AVIVA_LOGO = await (async () => { const i = new Image(); i.src = '../brand/aviva-kids-logo-cut.webp'; await i.decode(); return i; })();
+await load('lib/stage.js'); await load('lib/sound.js'); await load('noah-style.js');
+const samples = +(Q.get('samples') || 16);
+const S = await K.run(document.getElementById('c'), NOAH_STYLE, { samples });
+window.S = S; window.seek = (t) => S.seek(t); window.DURATION = NOAH_STYLE.duration;
+window.still = (t, type = 'image/jpeg', q = 0.9) => { S.seek(t); return document.getElementById('c').toDataURL(type, q); };
+window.READY = true;
+</script></body></html>
